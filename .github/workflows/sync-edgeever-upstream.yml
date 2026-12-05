@@ -7,7 +7,7 @@ name: Update deployed EdgeEver
 
 on:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "0 19 * * 6"  # weekly: Sun 03:00 Asia/Taipei
   workflow_dispatch:
     inputs:
       channel:
