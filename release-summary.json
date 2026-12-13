@@ -1,35 +1,35 @@
 {
-  "version": "2.43.0",
+  "version": "2.54.0",
   "changes": {
     "en-US": [
-      "Added External Connectors (Beta) supporting Notion, Feishu Docs, and Email IMAP (desktop and self-hosted Docker) with scheduled bidirectional sync and conflict guards, MCP tools for connector setup and syncing, linked connector badges in note cards and the editor header, and removed the Beta badge from Whiteboard.",
-      "Added internal read-only sharing (Phase 1) for multi-user instances, allowing notes and notebooks to be shared read-only with workspace members under a new 'Shared with me' sidebar view; self-hosted instances should apply database migrations through 0112.",
-      "Added Chinese word segmentation and relaxed search matching to local offline mirrors across Web, desktop, Android, and iOS to match server-side search behavior.",
-      "Normalized common code block language aliases (such as js, ts, py, sh, and yml) for highlighting and added one-click note-wide language sync (all blocks or plain-text blocks only) to the code block menu. Thanks to @lacioris (#978).",
-      "Fixed the Assets view on desktop and Web showing only the cached 500-item count instead of the server-wide attachment summary, automatically refreshing after background sync and indicating when only the latest items are shown.",
-      "Optimized note scrolling and outline active-heading scroll tracking to reduce layout thrashing on long notes.",
-      "Fixed strikethrough formatting being dropped when importing notes from Evernote, Flomo, or HTML. Thanks to @jayhemnani9910 (#970).",
-      "Fixed the Web Clipper extension failing to save pages with titles longer than 160 characters (such as X posts) by safely clamping memo titles while keeping the full heading in the note body."
+      "Added configurable code block folding across the editor, public shares, and published notebook sites with peek/hidden styles and line thresholds in Reading settings, a unified code block header bar, and collapse/expand-all controls on shared and published pages. Thanks to @he-can (#1057).",
+      "Added heading anchor support for internal note links and reference cards, allowing you to pick specific headings via `@note#heading` or the nested heading picker and jump directly to the target section.",
+      "Added standard, wide, and full-width page presets in focus mode, and improved table header and cell wrapping so multi-column tables stay readable instead of squeezing into narrow columns.",
+      "Markdown import now recognizes styled HTML img tags while preserving image width scaling, and in-note find and replace now supports regular expressions.",
+      "Removed the dialog animation when adding tags on desktop and Web and anchored the tag picker directly below the add-tag button for faster consecutive tagging. Thanks to @pingshengyanyuren-a11y (#1048).",
+      "Fixed rich-text inline Markdown formatting when typing inside paired delimiters (such as backticks) before moving the caret out, and fixed mark boundary handling so typing after inline code or marks no longer extends the formatting.",
+      "Fixed blank image layers when previewing scanned PDFs containing CCITT G4 / JBIG2 images by bundling the minimal PDF.js WASM decoder, and added a non-blocking banner with download and external-open actions if image decoding fails.",
+      "Fixed false sync conflicts when saving poster notes and ensured pending poster preview image uploads flush reliably."
     ],
     "zh-CN": [
-      "新增「连接器」（Beta）能力：支持接入 Notion、飞书文档与邮箱 IMAP（桌面端及自托管 Docker），提供通用定时双向同步与冲突保护、MCP 连接器配置与同步工具，并在笔记卡片与编辑器顶栏显示关联连接器徽章；同时移除白板的 Beta 标识。",
-      "多用户实例新增站内只读共享（Phase 1）：支持将单篇笔记或笔记本只读共享给同实例成员，并在侧边栏新增「与我共享」视图；自托管实例升级时请应用截至 0112 的数据库迁移。",
-      "Web、桌面端、Android 与 iOS 客户端本地离线镜像搜索支持中文分词与宽松匹配，与服务端检索行为保持一致。",
-      "代码块支持常见语言别名（如 js、ts、py、sh、yml 等）自动归一化与高亮识别，并在代码块操作菜单中新增「应用到全部代码块 / 仅纯文本代码块」的一键同步功能。感谢 @lacioris（#978）。",
-      "修复桌面端与 Web 端「附件管理」在存在本地缓存时仅统计前 500 条而非服务器全量统计的问题，后台刷新完成后自动更新列表与统计并在超出显示上限时标注当前展示条数。",
-      "优化长笔记滚动与目录大纲滚动跟踪性能，减少滚动时的布局抖动与重排开销。",
-      "修复从印象笔记、Flomo 或 HTML 导入笔记时丢失删除线格式的问题。感谢 @jayhemnani9910（#970）。",
-      "修复浏览器剪藏插件保存 X 等长标题网页时因超过 160 字符限制而失败的问题，自动按字符边界截断标题并在正文首行保留完整原标题。"
+      "编辑器、公开分享页与发布站点新增代码块折叠功能，可在「阅读」设置中配置折叠样式与折叠行数阈值，统一三端代码块头部栏并在分享页与发布站点支持一键折叠或展开全部代码。感谢 @he-can（#1057）。",
+      "笔记内链引用与引用卡片支持关联到目标笔记的具体标题章节，可通过 `@笔记名#章节名` 或二级章节列表选择，点击后自动滚动定位到对应标题。",
+      "专注模式新增标准、宽幅与全宽三档页面宽度切换，并优化正文表格断词与表头布局，避免多列表格被挤压折行。",
+      "Markdown 导入支持识别带缩放样式的 HTML img 标签并保留图片宽度比例，编辑器内查找与替换新增正则表达式模式支持。",
+      "桌面端与 Web 端点击「添加标签」时去掉弹窗动画，标签输入面板直接锚定在触发按钮下方展开，方便连续添加标签。感谢 @pingshengyanyuren-a11y（#1048）。",
+      "修复富文本编辑器先输入成对反引号等行内定界符再于中间输入内容时无法转换为行内样式的问题，并修复在行内样式右边界继续输入时样式异常向外扩散的光标定位问题。",
+      "修复 PDF 内嵌预览打开含 CCITT G4 / JBIG2 扫描图像页面时图像层白页的问题，并在图像解码失败时提供非阻塞提示条及下载、外部打开快捷入口。",
+      "修复海报笔记保存时因预览图上传未完成或本地镜像竞态引发的误报同步冲突，确保海报预览图可靠上传。"
     ],
     "ja": [
-      "外部コネクター（Beta）を追加し、Notion・Feishu Docs・メール IMAP（デスクトップおよびセルフホスト Docker）の定期双方向同期と競合保護、MCP ツール、ノートカード・エディター上部の連携バッジに対応しました。あわせてホワイトボードの Beta 表示を削除しました。",
-      "マルチユーザー環境向けにインスタンス内の読み取り専用共有（Phase 1）を追加し、ノートやノートブックをメンバーと共有してサイドバーの「共有アイテム」から閲覧できるようにしました。セルフホスト環境ではマイグレーション 0112 まで適用してください。",
-      "Web・デスクトップ・Android・iOS のローカルオフラインミラー検索で中国語の分かち書きと緩和検索に対応し、サーバー側と一貫した検索体験にしました。",
-      "コードブロックの一般的な言語エイリアス（js、ts、py、sh、yml など）を自動正規化し、メニューからノート内の全コードブロックまたはプレーンテキストのみへ言語を一括同期できるようにしました。",
-      "デスクトップおよび Web の添付ファイル管理でローカルキャッシュ時にサーバー全体の統計が表示されない不具合を修正し、バックグラウンド同期後に自動更新されるようにしました。",
-      "長文ノートのスクロールと目次のアクティブ見出し追従のパフォーマンスを最適化しました。",
-      "Evernote・Flomo・HTML からのノート取り込み時に取り消し線が失われる不具合を修正しました。",
-      "Web Clipper 拡張機能で 160 文字を超えるタイトルのページ（X 投稿など）の保存が失敗する不具合を修正し、タイトルを安全に切り詰めつつ本文見出しに全文を保持するようにしました。"
+      "エディタ、公開共有ページ、公開ノートブックサイトにコードブロックの折りたたみ機能を追加し、「閲覧」設定で折りたたみスタイルや行数しきい値を設定できるようになりました。またヘッダーバーを統一し、共有・公開ページに一括折りたたみ・展開ボタンを追加しました。@he-can（#1057）に感謝します。",
+      "ノート内部リンクおよび参照カードで見出しアンカーを指定できるようになり、`@ノート名#見出し名` や見出しピッカーから対象セクションを選んで直接ジャンプできます。",
+      "フォーカスモードに標準・ワイド・全幅のページ幅プリセットを追加し、複数列の表見出しやセルが窮屈に折り返されないようレイアウトを改善しました。",
+      "Markdown インポートでスタイル付き HTML img タグと幅の拡大縮小比率を認識できるようになり、エディタ内の検索・置換で正規表現に対応しました。",
+      "デスクトップおよび Web 版で「タグを追加」時のアニメーションをなくし、タグ入力パネルをボタン直下に固定表示して連続入力しやすくしました。@pingshengyanyuren-a11y（#1048）に感謝します。",
+      "リッチテキストエディタでバッククォートなどの対になる記号を先に入力してから中身を書いた際に書式変換されない問題と、インライン書式の右端で追加入力すると書式が広がってしまう問題を修正しました。",
+      "CCITT G4 / JBIG2 スキャン画像を含む PDF のプレビューで画像レイヤーが白紙になる問題を修正し、デコード失敗時にダウンロードや外部アプリで開くための案内バナーを表示するようにしました。",
+      "ポスターノートの保存時にプレビュー画像のアップロード未完了や競合によって誤った同期競合が発生する問題を修正し、プレビュー画像を確実に保存できるようにしました。"
     ]
   }
 }
