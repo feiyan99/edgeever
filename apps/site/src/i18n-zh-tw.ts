@@ -1,10 +1,10 @@
 export const zhTwSiteTagline =
-  "AI 原生筆記應用與 Evernote / Obsidian 替代方案，支援多端瞬時同步與原生 MCP。Cloudflare 免費託管或 Docker 自託管";
+  "AI 原生筆記應用與 Notion / Obsidian / Evernote 替代方案，支援多端瞬時同步與原生 MCP。Cloudflare 免費託管或 Docker 自託管";
 
 export const zhTwSiteCopy = {
   layout: {
     defaultDescription:
-      "EdgeEver 是開源、原生支援 AI 的自託管筆記與知識庫工作區。保留經典三欄高效體驗，支援 ACP 本機 Agent 深度協同、AI 伴侶側邊欄、視覺化圖表筆記與多端同步，覆蓋 macOS、Windows、Linux、iOS、Android 與瀏覽器剪藏，支援在 Cloudflare 免費額度內運行或使用 Docker 一鍵自託管。",
+      "EdgeEver 是開源、原生支援 AI 的自託管筆記與知識庫工作區，可作為 Notion、Obsidian 或 Evernote 的替代方案。保留經典三欄高效體驗，支援多維表格、ACP 本機 Agent 深度協同、AI 伴侶側邊欄、視覺化圖表筆記與多端同步，覆蓋 macOS、Windows、Linux、iOS、Android 與瀏覽器剪藏，支援在 Cloudflare 免費額度內運行或使用 Docker 一鍵自託管。",
     defaultTitle: `EdgeEver - ${zhTwSiteTagline}`,
     imageAlt: "EdgeEver 筆記應用螢幕截圖",
     ogLocale: "zh_TW",
@@ -237,7 +237,7 @@ export const zhTwSiteCopy = {
       },
       {
         title: "全平台客戶端與多端同步",
-        summary: "覆蓋 macOS、Windows、iOS、Android、瀏覽器剪藏外掛與 Web/PWA，擺脫商業軟體的裝置數限制。",
+        summary: "覆蓋 macOS、Windows、iOS、Android、瀏覽器剪藏外掛與 Web 端，擺脫商業軟體的裝置數限制。",
         points: [
           "不限裝置登入數：自建專屬 API，徹底打破商業筆記「免費版僅限 2 台裝置」的枷鎖。",
           "macOS 桌面端：基於 Electron + Rust sidecar + SQLite，兼顧極致本地效能、ACP 本機協同與離線編輯同步。",

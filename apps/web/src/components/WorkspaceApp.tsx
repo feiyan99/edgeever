@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import {
   getStartupNotebookTarget,
   type AuthUser,
+  type CloudInstanceInfo,
   type Notebook,
   type StartupNotebookPreference,
 } from "@edgeever/shared";
@@ -28,6 +29,7 @@ import type {
   Pane,
 } from "@/lib/app-helpers";
 import {
+  formatShortcutBinding,
   getNotebookMoveOptions,
   readMemoSortPreference,
   resolveSelectionMoveTargetNotebookId,
@@ -39,6 +41,7 @@ import {
 } from "@/lib/desktop-workspace-restore";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import { createLocalDataScope } from "@/lib/local-mirror";
+import { resolveMemoNotebookViewSync } from "@/lib/memo-notebook-view-sync";
 import { isBrowserOnline } from "@/lib/network-status";
 import { isRendererRecoveryRequired } from "@/lib/renderer-recovery";
 import { createRepository } from "@/lib/repository";
@@ -47,20 +50,22 @@ import {
   saveStartupNotebookPreference,
 } from "@/lib/startup-notebook-preference";
 import { cn } from "@/lib/utils";
+import { isDesktopViewport } from "@/lib/workspace-shell";
 import {
   createWorkspaceUrlSyncTracker,
   initialWorkspaceSelection,
   recordProgrammaticWorkspaceUrl,
 } from "@/lib/workspace-url";
+import { useDeployedUpdateNotice } from "@/hooks/useDeployedUpdateNotice";
 import { useNoteProse } from "@/hooks/useNoteProse";
 import { useWorkspaceDesktopImports } from "@/hooks/useWorkspaceDesktopImports";
+import type { DesktopMarkdownOpenConflict } from "@/lib/desktop-markdown-open";
 import { useWorkspaceMutations } from "@/hooks/useWorkspaceMutations";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
 import { useWorkspaceNoteWindows } from "@/hooks/useWorkspaceNoteWindows";
 import { useWorkspacePaneResize } from "@/hooks/useWorkspacePaneResize";
 import { useWorkspacePluginHost } from "@/hooks/useWorkspacePluginHost";
 import { useWorkspacePreferences } from "@/hooks/useWorkspacePreferences";
-import { useWorkbenchPreferences } from "@/lib/workbench/workbench-preferences";
 import { useWorkspacePullToRefresh } from "@/hooks/useWorkspacePullToRefresh";
 import { useWorkspaceQueries } from "@/hooks/useWorkspaceQueries";
 import { useWorkspaceQueuedSync } from "@/hooks/useWorkspaceQueuedSync";
@@ -71,6 +76,10 @@ import { useWorkspaceSelection } from "@/hooks/useWorkspaceSelection";
 import { useWorkspaceSelectionActions } from "@/hooks/useWorkspaceSelectionActions";
 import { useWorkspaceShortcutsAndBack } from "@/hooks/useWorkspaceShortcutsAndBack";
 import { DesktopAttachmentWritebacks } from "./attachments/DesktopAttachmentWritebacks";
+import {
+  PLUGIN_ACTIVITY_BAR_WIDTH_PX,
+  PluginSidebarActivityBar,
+} from "./plugins/PluginSidebarActivityBar";
 import { WorkspaceDialogs } from "./WorkspaceDialogs";
 import { MobileBottomNav, MobileNotebookPicker } from "./WorkspaceMobileChrome";
 import { WorkspaceMotionProvider } from "./WorkspaceMotionProvider";
@@ -85,12 +94,16 @@ const WeChatImportSetupNotice = lazyWithRetry(() =>
 export const WorkspaceApp = ({
   authRequired,
   demoMode,
+  allowExternalObjectStorage = true,
+  cloud = null,
   user,
   isLoggingOut,
   onLogout,
 }: {
   authRequired: boolean;
   demoMode: boolean;
+  allowExternalObjectStorage?: boolean;
+  cloud?: CloudInstanceInfo | null;
   user: AuthUser | null;
   isLoggingOut: boolean;
   onLogout: () => void;
@@ -126,7 +139,7 @@ export const WorkspaceApp = ({
     Boolean(window.edgeeverDesktop?.recoveredAfterAbnormalExit) || isRendererRecoveryRequired()
   );
   const [desktopWorkspaceRestore] = useState(() => (
-    !hasInitialUrlWorkspaceState && shouldRestoreDesktopWorkspace() && !isRendererRecoveryRequired()
+    !hasInitialUrlWorkspaceState && shouldRestoreDesktopWorkspace() && !rendererRecoveryMode
       ? readDesktopWorkspaceRestoreState(undefined, preferenceScope)
       : null
   ));
@@ -135,10 +148,8 @@ export const WorkspaceApp = ({
       ? null
       : getStartupNotebookTarget(startupNotebookState.preference, startupNotebookState.recent)
   );
-  const workbench = useWorkbenchPreferences(preferenceScope);
-  const startInWorkbench = !route.isToolRoute && !hasInitialUrlWorkspaceState && !isInitialMobileEditorReturn && workbench.preferences.openOnStartup;
   const [activePane, setActivePane] = useState<Pane>(() => (
-    (route.isToolRoute || startInWorkbench || Boolean(route.memoId)) && !isInitialMobileEditorReturn ? "editor" : "memos"
+    (route.isToolRoute || Boolean(route.memoId)) && !isInitialMobileEditorReturn ? "editor" : "memos"
   ));
   const [memoView, setMemoView] = useState<MemoView>(() => (
     hasInitialUrlWorkspaceState ? route.memoView : desktopWorkspaceRestore?.memoView ?? "notebook"
@@ -152,7 +163,7 @@ export const WorkspaceApp = ({
       : null
   ));
   const demoNotebookAutoSelectionHandledRef = useRef(
-    hasInitialUrlWorkspaceState || startupNotebookState.preference.mode !== "all"
+    !demoMode || hasInitialUrlWorkspaceState || startupNotebookState.preference.mode !== "all"
   );
   const [createdMemoEditId, setCreatedMemoEditId] = useState<string | null>(null);
   const pendingCreatedMemoIdRef = useRef<string | null>(null);
@@ -170,6 +181,8 @@ export const WorkspaceApp = ({
   const [notebookNameDialog, setNotebookNameDialog] = useState<NotebookNameDialogState | null>(null);
   const [notebookDeleteConfirmation, setNotebookDeleteConfirmation] = useState<Notebook | null>(null);
   const [appNoticeDialog, setAppNoticeDialog] = useState<AppNoticeDialogState | null>(null);
+  const [desktopMarkdownConflictQueue, setDesktopMarkdownConflictQueue] = useState<DesktopMarkdownOpenConflict[]>([]);
+  const desktopMarkdownConflict = desktopMarkdownConflictQueue[0] ?? null;
   const pendingEditorSaveRef = useRef<(() => Promise<boolean>) | null>(null);
   const registerPendingEditorSave = useCallback((save: (() => Promise<boolean>) | null) => {
     pendingEditorSaveRef.current = save;
@@ -180,16 +193,6 @@ export const WorkspaceApp = ({
   const [sharedFileImportsInProgress, setSharedFileImportsInProgress] = useState(0);
   const [demoResetConfirmationOpen, setDemoResetConfirmationOpen] = useState(false);
 
-  const plugin = useWorkspacePluginHost({
-    repository,
-    localDataScope,
-    demoMode,
-    queryClient,
-    setAppNoticeDialog,
-    t,
-  });
-  const prefs = useWorkspacePreferences();
-  const { noteProse, updateNoteProse } = useNoteProse({ demoMode });
   const [rightView, setRightView] = useState<WorkspaceRightView>(() =>
     route.isSettings
       ? "settings"
@@ -205,12 +208,8 @@ export const WorkspaceApp = ({
                 ? "assets"
                 : route.isTags
                   ? "tags"
-                  : route.isWorkbench || startInWorkbench
-                    ? "workbench"
-                    : "editor"
+                  : "editor"
   );
-  const [templatesOpen, setTemplatesOpen] = useState(false);
-  const [mobileNotebookPickerOpen, setMobileNotebookPickerOpen] = useState(false);
   const [mobileBottomNavActive, setMobileBottomNavActive] = useState<MobileBottomNavItem>(() =>
     route.isSettings && !isInitialMobileEditorReturn
       ? "settings"
@@ -218,6 +217,37 @@ export const WorkspaceApp = ({
         ? "templates"
         : "home"
   );
+  const prefs = useWorkspacePreferences(preferenceScope);
+  const { unseen: deployedUpdateUnseen } = useDeployedUpdateNotice();
+  const plugin = useWorkspacePluginHost({
+    repository,
+    localDataScope,
+    demoMode,
+    queryClient,
+    t,
+    onOpenWorkspacePluginPanel: () => {
+      setRightView("plugin-panel");
+      setMobileBottomNavActive("home");
+      setActivePane("editor");
+    },
+    onWorkspacePluginPanelClosed: () => {
+      setRightView((current) => (current === "plugin-panel" ? "editor" : current));
+      setMobileBottomNavActive("home");
+      if (!isDesktopViewport()) {
+        setActivePane("memos");
+      }
+    },
+    onOpenPluginSidebarView: () => {
+      if (isDesktopViewport()) {
+        prefs.setNotebookSidebarCollapsed(false);
+      } else {
+        setActivePane("notebooks");
+      }
+    },
+  });
+  const { noteProse, updateNoteProse } = useNoteProse({ demoMode });
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [mobileNotebookPickerOpen, setMobileNotebookPickerOpen] = useState(false);
   const [mobileSearchFocusToken, setMobileSearchFocusToken] = useState(0);
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false);
   const [quickSwitcherQuery, setQuickSwitcherQuery] = useState("");
@@ -328,6 +358,7 @@ export const WorkspaceApp = ({
   const mobileSearchActive = mobileBottomNavActive === "search";
   const workspaceBackTargetActive = Boolean(
     appNoticeDialog ||
+      desktopMarkdownConflict ||
       plugin.pendingCatalogTrustPluginIds.length > 0 ||
       notebookDeleteConfirmation ||
       notebookNameDialog ||
@@ -347,6 +378,7 @@ export const WorkspaceApp = ({
     !runtime.isDesktop &&
       visibleActivePane === "memos" &&
       !appNoticeDialog &&
+      !desktopMarkdownConflict &&
       plugin.pendingCatalogTrustPluginIds.length === 0 &&
       !notebookDeleteConfirmation &&
       !notebookNameDialog &&
@@ -401,6 +433,7 @@ export const WorkspaceApp = ({
 
   const queries = useWorkspaceQueries({
     authRequired,
+    demoMode,
     user,
     isLoggingOut,
     isOnline,
@@ -541,6 +574,24 @@ export const WorkspaceApp = ({
     t,
   });
 
+  const handleEditorMemoNotebookChanged = useCallback((memo: { id: string; notebookId: string }) => {
+    const sync = resolveMemoNotebookViewSync({
+      memoView,
+      selectedNotebookId: selection.selectedNotebookId,
+      selectedNotebookScopeIds: queries.selectedNotebookScopeIds,
+      search,
+      selectedTag,
+      memoId: memo.id,
+      notebookId: memo.notebookId,
+    });
+    if (!sync) return;
+    // Keep the edited note in the list and the editor while the destination
+    // notebook loads instead of letting selection reconciliation jump away.
+    pendingQuickSwitcherMemoIdRef.current = sync.memoId;
+    selection.setSelectedNotebookId(sync.notebookId);
+    selection.setSelectedMemoId(sync.memoId);
+  }, [memoView, pendingQuickSwitcherMemoIdRef, queries.selectedNotebookScopeIds, search, selectedTag, selection]);
+
   const nav = useWorkspaceNavigation({
     repository,
     queryClient,
@@ -591,6 +642,8 @@ export const WorkspaceApp = ({
     setRequestedPluginPanel: plugin.setRequestedPluginPanel,
     setPluginNavigationRequest: plugin.setPluginNavigationRequest,
     setActivePluginNotification: plugin.setActivePluginNotification,
+    activeSidebarViewLayout: plugin.activeSidebarView?.layout ?? null,
+    closePluginSidebarView: plugin.closePluginSidebarView,
     setAppNoticeDialog,
     t,
   });
@@ -668,7 +721,12 @@ export const WorkspaceApp = ({
     handleCreateMemo: mutations.handleCreateMemo,
   });
 
-  const { handleImportMarkdownFiles } = useWorkspaceDesktopImports({
+  const {
+    handleImportMarkdownFiles,
+    isResolvingDesktopMarkdownConflict,
+    resolveDesktopMarkdownConflict,
+    dismissDesktopMarkdownConflict,
+  } = useWorkspaceDesktopImports({
     repository,
     queryClient,
     localDataScope,
@@ -681,6 +739,8 @@ export const WorkspaceApp = ({
     createMemoNotebookId: queries.createMemoNotebookId,
     imageCompressionEnabled: prefs.imageCompressionEnabled,
     creatingMemoSelectionRef,
+    selectedMemoIdRef: selection.selectedMemoIdRef,
+    pendingEditorSaveRef,
     noteWindowCommandRef: noteWindows.noteWindowCommandRef,
     setTemplatesOpen,
     setMobileBottomNavActive,
@@ -689,8 +749,9 @@ export const WorkspaceApp = ({
     setWeChatImportsInProgress,
     setWeChatImportFailureId,
     setAppNoticeDialog,
+    desktopMarkdownConflictQueue,
+    setDesktopMarkdownConflictQueue,
     revealCreatedMemo: mutations.revealCreatedMemo,
-    createMemoMutate: mutations.createMemoMutation.mutate,
     createMemoMutateAsync: mutations.createMemoMutation.mutateAsync,
     handleCreateMemo: mutations.handleCreateMemo,
     handleCreateNotebook: mutations.handleCreateNotebook,
@@ -701,9 +762,24 @@ export const WorkspaceApp = ({
     t,
   });
 
+  const hasPluginSidebarViews = plugin.sidebarViews.length > 0;
+  const desktopActivityBarVisible = Boolean(runtime.isDesktop && hasPluginSidebarViews && !desktopFocusModeActive);
+  const hideSidebarPane = Boolean(desktopFocusModeActive || (desktopActivityBarVisible && desktopNotebookSidebarCollapsed));
+  const hideMemoListForPluginSidebar = Boolean(
+    runtime.isDesktop
+      && plugin.activeSidebarView
+      && plugin.activeSidebarView.layout !== "three-column"
+      && rightView === "editor"
+      && !desktopFocusModeActive
+  );
+  const hideMemoListPane = Boolean(desktopFocusModeActive || rightView !== "editor" || hideMemoListForPluginSidebar);
+  const workspaceGridLayoutClass = hideSidebarPane
+    ? (hideMemoListPane ? "edgeever-workspace-grid--focus" : "edgeever-workspace-grid--memo-and-editor")
+    : (hideMemoListPane ? "edgeever-workspace-grid--single-right" : "edgeever-workspace-grid--editor");
+
   const paneResize = useWorkspacePaneResize({
-    viewportWidth: runtime.viewportWidth,
-    rightView,
+    viewportWidth: Math.max(0, runtime.viewportWidth - (desktopActivityBarVisible ? PLUGIN_ACTIVITY_BAR_WIDTH_PX : 0)),
+    rightView: hideMemoListPane ? "plugin-panel" : rightView,
     desktopNotebookSidebarCollapsed,
     notebookSidebarWidth: prefs.notebookSidebarWidth,
     memoListWidth: prefs.memoListWidth,
@@ -718,20 +794,39 @@ export const WorkspaceApp = ({
 
   return (
     <WorkspaceMotionProvider>
-      <div className="edgeever-workspace-shell flex h-[100dvh] overflow-hidden text-slate-950">
+      <div
+        className="edgeever-workspace-shell flex h-[100dvh] overflow-hidden text-slate-950"
+        data-edgeever-plugin-sidebar-view={plugin.activeSidebarViewKey ?? undefined}
+      >
         <DesktopAttachmentWritebacks scope={localDataScope} />
         <WorkspaceStatusOverlays
           sharedFileImportsInProgress={sharedFileImportsInProgress}
           wechatImportOverlayActive={wechatImportOverlayActive}
           visibleActivePane={visibleActivePane}
-          activePluginNotification={plugin.activePluginNotification}
-          onDismissPluginNotification={() => plugin.setActivePluginNotification(null)}
+          plugin={plugin}
+          onOpenPluginLogs={nav.handleOpenPluginLogs}
           pullToRefreshVisible={pullToRefresh.pullToRefreshVisible}
           pullToRefreshDistance={pullToRefresh.pullToRefreshDistance}
           isPullRefreshing={pullToRefresh.isPullRefreshing}
           pullToRefreshReady={pullToRefresh.pullToRefreshReady}
           pullToRefreshLabel={pullToRefresh.pullToRefreshLabel}
         />
+        {hasPluginSidebarViews && !desktopFocusModeActive ? (
+          <PluginSidebarActivityBar
+            views={plugin.sidebarViews}
+            activeViewKey={plugin.activeSidebarViewKey}
+            sidebarCollapsed={desktopNotebookSidebarCollapsed}
+            collapseShortcutLabel={formatShortcutBinding(prefs.shortcutSettings.toggleSidebar)}
+            settingsNotice={deployedUpdateUnseen}
+            onSelectNotes={() => {
+              plugin.closePluginSidebarView();
+              prefs.setNotebookSidebarCollapsed(false);
+            }}
+            onSelectView={plugin.selectPluginSidebarView}
+            onOpenSettings={nav.handleOpenSettings}
+            onToggleCollapsed={() => prefs.setNotebookSidebarCollapsed(!prefs.notebookSidebarCollapsed)}
+          />
+        ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
           {window.edgeeverDesktop?.claimWeChatShareSetup && (
             <Suspense fallback={null}>
@@ -741,16 +836,12 @@ export const WorkspaceApp = ({
           <main
             className={cn(
               "edgeever-workspace-grid grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)]",
-              desktopFocusModeActive
-                ? "edgeever-workspace-grid--focus"
-                : rightView === "editor"
-                  ? "edgeever-workspace-grid--editor"
-                  : "edgeever-workspace-grid--single-right",
-              !desktopFocusModeActive && desktopNotebookSidebarCollapsed && "edgeever-workspace-grid--sidebar-collapsed"
+              workspaceGridLayoutClass,
+              !hideSidebarPane && desktopNotebookSidebarCollapsed && "edgeever-workspace-grid--sidebar-collapsed"
             )}
             style={{
               "--memo-list-width": `${paneResize.editorPaneWidths.list}px`,
-              "--notebook-sidebar-expanded-width": `${runtime.isDesktop && rightView === "editor" ? paneResize.editorPaneWidths.sidebar : prefs.notebookSidebarWidth}px`,
+              "--notebook-sidebar-expanded-width": `${runtime.isDesktop && !hideMemoListPane ? paneResize.editorPaneWidths.sidebar : prefs.notebookSidebarWidth}px`,
             } as CSSProperties}
           >
             <WorkspaceSidebarAndList
@@ -768,6 +859,7 @@ export const WorkspaceApp = ({
               pullToRefresh={pullToRefresh}
               authRequired={authRequired}
               user={user}
+              cloud={cloud}
               demoMode={demoMode}
               isLoggingOut={isLoggingOut}
               onLogout={onLogout}
@@ -785,6 +877,8 @@ export const WorkspaceApp = ({
               isOnline={isOnline}
               desktopFocusModeActive={desktopFocusModeActive}
               desktopNotebookSidebarCollapsed={desktopNotebookSidebarCollapsed}
+              hideSidebarPane={hideSidebarPane}
+              hideMemoListPane={hideMemoListPane}
               memoSelectionModeActive={memoSelectionModeActive}
               mobileSearchActive={mobileSearchActive}
               mobileSearchFocusToken={mobileSearchFocusToken}
@@ -828,7 +922,6 @@ export const WorkspaceApp = ({
               noteWindows={noteWindows}
               plugin={plugin}
               shortcuts={shortcuts}
-              workbench={workbench}
               visibleActivePane={visibleActivePane}
               showMobileSettingsNav={showMobileSettingsNav}
               shouldRenderRightPane={shouldRenderRightPane}
@@ -845,6 +938,8 @@ export const WorkspaceApp = ({
               localDataScope={localDataScope}
               authRequired={authRequired}
               demoMode={demoMode}
+              allowExternalObjectStorage={allowExternalObjectStorage}
+              cloud={cloud}
               user={user}
               isLoggingOut={isLoggingOut}
               onLogout={onLogout}
@@ -880,6 +975,7 @@ export const WorkspaceApp = ({
               clearPendingCreatedMemo={clearPendingCreatedMemo}
               onMobileDefaultEditConsumed={handleMobileDefaultEditConsumed}
               onRegisterPendingEditorSave={registerPendingEditorSave}
+              onEditorMemoNotebookChanged={handleEditorMemoNotebookChanged}
             />
           </main>
         </div>
@@ -923,6 +1019,10 @@ export const WorkspaceApp = ({
           appNoticeDialog={appNoticeDialog}
           onCloseAppNotice={() => setAppNoticeDialog(null)}
           onShowAppNotice={setAppNoticeDialog}
+          desktopMarkdownConflict={desktopMarkdownConflict}
+          isResolvingDesktopMarkdownConflict={isResolvingDesktopMarkdownConflict}
+          onResolveDesktopMarkdownConflict={(action) => { void resolveDesktopMarkdownConflict(action); }}
+          onCancelDesktopMarkdownConflict={dismissDesktopMarkdownConflict}
           wechatImportFailureId={wechatImportFailureId}
           onClearWeChatImportFailure={() => setWeChatImportFailureId(null)}
           pendingCatalogTrustPluginIds={plugin.pendingCatalogTrustPluginIds}
@@ -962,9 +1062,16 @@ export const WorkspaceApp = ({
             }
             notebooks={queries.notebooks}
             selectedNotebookId={selection.selectedNotebookId}
+            userId={user?.id ?? null}
             onClose={() => setMobileNotebookPickerOpen(false)}
             onSelectAll={nav.handleSelectAllMemos}
             onSelect={nav.handleSelectNotebook}
+            onCreateNotebook={mutations.handleCreateNotebook}
+            onRenameNotebook={mutations.handleRenameNotebook}
+            onImportMarkdown={(notebookId) => runtime.noteImport.open("markdown", notebookId)}
+            onEditNotebookAppearance={setAppearanceNotebook}
+            onToggleAllNotes={mutations.handleToggleAllNotes}
+            onDeleteNotebook={mutations.handleDeleteNotebook}
           />
         )}
       </div>

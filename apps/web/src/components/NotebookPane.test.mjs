@@ -10,13 +10,15 @@ const source = [
 
 test("keeps proactive AI out of primary navigation", () => {
   const primaryNav = source.split('aria-label={t("notebookPane.entries")}>')[1]?.split("</nav>")[0];
-  expect(primaryNav).toContain('label={t("notebookPane.allMemos")}');
+  const entries = source.split("const navigation = orderEntries(")[1]?.split("], sidebar.navigation)")[0];
+  expect(entries).toContain('label: t("notebookPane.allMemos")');
+  expect(primaryNav).toContain("navigation.map");
   expect(primaryNav).toContain('__EDGEEVER_DEVELOPMENT_PROFILE__ === "local"');
   expect(primaryNav).toContain('t("demo.resetButton")');
-  expect(primaryNav).not.toContain('label={t("companion.navTitle")}');
-  expect(primaryNav).not.toContain("onClick={onOpenCompanion}");
-  expect(primaryNav).not.toContain('label={t("todoReminders.navTitle")}');
-  expect(primaryNav).toContain("pluginSnapshot.sidebarItems.map");
+  expect(entries).not.toContain('t("companion.navTitle")');
+  expect(entries).not.toContain("onOpenCompanion");
+  expect(entries).not.toContain('t("todoReminders.navTitle")');
+  expect(entries).toContain("pluginSnapshot.sidebarItems.map");
 });
 
 test("keeps the desktop create-note control compact with one neutral outline", () => {
@@ -120,6 +122,15 @@ describe("NotebookPane sidebar collapse", () => {
     expect(source).toContain("<ChevronsRight");
     expect(profileRow).toContain("<SidebarCollapseButton");
     expect(profileRow.indexOf('t("notebookPane.profile")')).toBeLessThan(profileRow.indexOf("<SidebarCollapseButton"));
+    expect(profileRow).toContain('data-cloud-badge="true"');
+    expect(profileRow).toContain('data-cloud-tier={cloudTier}');
+    expect(profileRow).toContain("{profileIcon}");
+    expect(source).toContain("resolveSafeAvatarUrl(user?.avatarUrl)");
+    expect(source).toContain("resolveAvatarInitials(user, 1)");
+    expect(source).toContain('data-profile-avatar="true"');
+    expect(source).toContain('data-profile-avatar-initials="true"');
+    expect(source).toContain('referrerPolicy="no-referrer"');
+    expect(source).toContain("icon={profileIcon}");
   });
 
   test("renders an icon rail of primary destinations while the notebook tree is collapsed", () => {
@@ -127,10 +138,10 @@ describe("NotebookPane sidebar collapse", () => {
 
     expect(rail).toContain('aria-label={t("notebookPane.newMemo")}');
     expect(rail).toContain("<LayoutGrid");
-    expect(rail).toContain('label={t("notebookPane.allMemos")}');
+    expect(rail).toContain("navigation.map");
     expect(rail).toContain('label={t("notebookPane.notebooks")}');
-    expect(rail).toContain('label={t("mobileSheets.tags")}');
-    expect(rail).toContain('label={t("notebookPane.trash")}');
+    expect(rail).toContain("renderShortcuts(true)");
+    expect(source).toContain('label: t("notebookPane.trash")');
     expect(rail).toContain("<SidebarCollapseButton collapsed");
     expect(rail).toContain('tooltipSide="right"');
   });
@@ -154,7 +165,7 @@ describe("NotebookPane sidebar collapse", () => {
 
 describe("NotebookPane tree expansion persistence", () => {
   test("stores collapsed branches outside individual tree items", () => {
-    const treeItemSource = readFileSync(new URL("./NotebookTreeItem.tsx", import.meta.url), "utf8");
+    const treeItemSource = readFileSync(new URL("./NotebookTreeItem.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
     expect(source).toContain("readNotebookTreeCollapsedIdsPreference");
     expect(source).toContain("writeNotebookTreeCollapsedIdsPreference(collapsedNotebookIds)");
@@ -223,7 +234,7 @@ const CLICK_GUARD = `                      aria-disabled="true"
 
 describe("NotebookTreeItem inbox delete affordance", () => {
   test("explains why the starter Inbox notebook has no working delete action", () => {
-    const treeItemSource = readFileSync(new URL("./NotebookTreeItem.tsx", import.meta.url), "utf8");
+    const treeItemSource = readFileSync(new URL("./NotebookTreeItem.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const catalogs = ["en-US", "zh-CN", "ja", "pl"].map((locale) =>
       readFileSync(new URL(`../../../../packages/shared/src/i18n/${locale}.ts`, import.meta.url), "utf8"),
     );
@@ -270,5 +281,30 @@ describe("Shared-with-me sidebar visibility", () => {
     expect(workspace).toContain("Boolean(sharedWithMeSummaryQuery.data?.hasShared) || memoView === \"shared\"");
     expect(workspace).toContain("showSharedWithMe={queries.showSharedWithMeEntry}");
     expect(workspace).toContain('queryClient.invalidateQueries({ queryKey: ["shared-with-me-summary"] })');
+  });
+});
+
+describe("Cloud trial sidebar entry", () => {
+  test("places a clickable underlined charcoal trial link in the bottom-left footer and marks native handling", () => {
+    const sidebarWrapper = readFileSync(new URL("./workspace/WorkspaceSidebarAndList.tsx", import.meta.url), "utf8");
+    const catalogs = ["en-US", "zh-CN", "zh-TW", "ja", "de", "es", "fr", "pl", "ru"].map((locale) =>
+      readFileSync(new URL(`../../../../packages/shared/src/i18n/${locale}.ts`, import.meta.url), "utf8"),
+    );
+
+    expect(source).toContain('data-cloud-trial-entry="true"');
+    expect(source).toContain('t("accountInfo.cloudTrialDaysLeft"');
+    expect(source).toContain('t("accountInfo.cloudTrialBuy")');
+    expect(source).toContain("text-slate-900 underline decoration-slate-900/45 underline-offset-[3px]");
+    expect(source).toContain("{cloud && cloudTier && !showSidebarTrialLink ? (");
+    expect(sidebarWrapper).toContain('data-cloud-trial-handled={cloud?.isTrial && cloud?.billingUrl ? "true" : undefined}');
+
+    const trialBlock = source.split('data-cloud-trial-entry="true"')[1]?.split("</a>")[0] ?? "";
+    expect(trialBlock).not.toContain("emerald");
+    expect(trialBlock).not.toContain("green");
+
+    for (const catalog of catalogs) {
+      expect(catalog).toContain("cloudTrialDaysLeft");
+      expect(catalog).toContain("cloudTrialBuy");
+    }
   });
 });

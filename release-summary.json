@@ -1,40 +1,73 @@
 {
-  "version": "2.68.0",
+  "version": "2.77.0",
   "changes": {
     "en-US": [
-      "Add a customizable Workbench dashboard with built-in quick actions, workspace overview, pinned, and recent notes widgets, plus plugin widget and navigation APIs.",
-      "Redesign structured tables on mobile (Android and iOS) with a frozen-column horizontal grid, list/kanban/gallery layouts, view switching, in-table search, and record editing.",
-      "Add opt-in current date/time auto-fill for new structured table rows, in-app lightbox preview for image attachments, clearer view picker descriptions, and fixed column width and trailing column layout issues.",
-      "Add a desktop window material API for plugins to enable native translucent window effects (macOS Vibrancy and Windows Mica/Acrylic).",
-      "Unify light workspace surfaces on Web and Desktop with a low-chroma charcoal palette for clearer hierarchy and contrast across panes."
+      "Edit text attachments directly in the web app and preview, rename, or download files from the attachments pane. Thanks to @wzdnzd (#1259, #1280).",
+      "Add a persisted show/hide toggle for the desktop editor formatting toolbar, kept accessible even under reading protection. Thanks to @iceyy-y (#1281).",
+      "Index local desktop memo search with SQLite FTS5 trigram and bigrams to speed up search and eliminate typing lag on larger libraries.",
+      "Expose note and notebook share actions consistently across mobile and narrow-screen web layouts. Thanks to @wzdnzd (#1256).",
+      "Serve public shared note raw links directly with canonical Markdown output. Thanks to @wzdnzd (#1258).",
+      "Refine the Account & Security settings layout and login device management, render a charcoal initials fallback avatar when no avatar image is set, and remove the redundant GitHub shortcut from the editor header.",
+      "Refine the mobile and iOS image nine-grid gallery layout and remove viewer corner action buttons for cleaner viewing.",
+      "Retry transient protected image load failures on mobile and preserve original MIME types and filenames for Android uploads.",
+      "Fix WeChat chat archive imports so bare [图片] placeholders and leading-dot media lines bind attachments reliably.",
+      "Preserve visible code blocks inside open Shadow DOM components during Web Clipper full-page captures. Thanks to @sivdead (#1276).",
+      "Follow the moved note to its destination notebook when changing notebooks inside a notebook-filtered view so the editor does not jump away or turn blank. Thanks to @iceyy-y (#1274).",
+      "Register Paste as Plain Text in the macOS application Edit menu so the ⌥⇧⌘V shortcut works reliably. Thanks to @iceyy-y (#1268).",
+      "Automatically recover once from stale lazy-loaded frontend chunk errors after new Web deployments. Thanks to @wzdnzd (#1257).",
+      "Avoid regenerating poster template preview thumbnails when unrelated workspace dependencies change. Thanks to @wzdnzd (#1254)."
     ],
     "zh-CN": [
-      "新增自定义工作台（Workbench）面板，内置快捷操作、工作区概览、置顶与最近笔记等组件，并支持插件注册工作台小组件与工作区导航。",
-      "重构移动端（Android 与 iOS）多维表格体验，支持冻结首列的横向滚动网格与列表、看板、画廊等多视图布局，并支持视图切换、表内搜索及行记录编辑。",
-      "多维表格日期字段支持可选「新建记录自动填入当前日期/时间」，新增图片附件应用内灯箱预览，优化记录详情图标与视图场景说明，并修复固定列宽与尾列延展排版问题。",
-      "桌面端插件新增窗口材质 API，支持主题启用原生半透明毛玻璃（macOS Vibrancy 与 Windows Mica/Acrylic）窗口效果。",
-      "统一 Web 与桌面端浅色工作区为低饱和炭灰层次色阶，提升侧边栏、笔记列表与编辑区的视觉层次与对比度。"
+      "支持在 Web 端直接在线编辑文本附件，并在附件面板新增文件预览、重命名与下载操作。感谢 @wzdnzd（#1259、#1280）。",
+      "Web 与桌面端新增可持久化的编辑器顶部格式化工具栏显示/隐藏开关，阅读保护模式下也可正常切换。感谢 @iceyy-y（#1281）。",
+      "桌面端本地搜索接入 SQLite FTS5（trigram 与 bigram）索引，显著提升大量笔记下的搜索速度并消除输入卡顿。",
+      "在移动端及窄屏 Web 布局下的笔记卡片、更多操作面板与笔记本抽屉补齐分享入口。感谢 @wzdnzd（#1256）。",
+      "修复公开分享笔记的纯文本（Raw）直链访问，直接返回规范的 Markdown 原始内容。感谢 @wzdnzd（#1258）。",
+      "优化账号与安全设置页面布局及登录设备管理，未设置头像时默认展示炭灰首字母头像，并移除编辑器顶部栏冗余的 GitHub 快捷入口。",
+      "优化 Android 与 iOS 端图片九宫格排版样式，并精简图片查看器角落按钮，带来更沉浸的浏览体验。",
+      "为移动端受保护图片加载增加自动重试，并修复 Android 端上传图片时保留原始 MIME 类型与文件名的问题。",
+      "修复微信聊天记录导入时纯 [图片] 占位符及前导点媒体行无法正确绑定附件的问题。",
+      "修复网页剪藏扩展整页剪藏时丢失开放 Shadow DOM 内可见代码块的问题。感谢 @sivdead（#1276）。",
+      "修复在笔记本筛选视图下修改当前笔记所属笔记本后自动跟随至目标笔记本，避免编辑区跳走或变空白的问题。感谢 @iceyy-y（#1274）。",
+      "在 macOS 桌面端应用「编辑」菜单中注册「粘贴为纯文本」，修复 ⌥⇧⌘V 快捷键无响应的问题。感谢 @iceyy-y（#1268）。",
+      "Web 应用更新部署后遇到旧版懒加载脚本分片失效时自动单次刷新恢复。感谢 @wzdnzd（#1257）。",
+      "缩小海报缩略图构建哈希范围，避免无关依赖变动触发海报缩略图重复重建。感谢 @wzdnzd（#1254）。"
     ],
     "ja": [
-      "クイック操作、ワークスペース概要、ピン留め・最近のノートを備えたカスタマイズ可能なワークベンチを追加し、プラグインのウィジェットおよびナビゲーション API に対応しました。",
-      "モバイル版の多次元テーブルを刷新し、先頭列固定の横スクロールグリッド、リスト／カンバン／ギャラリー表示、ビュー切替、テーブル内検索、レコード編集に対応しました。",
-      "多次元テーブルの新規行で現在日時を自動入力するオプションと画像添付のアプリ内ライトボックスプレビューを追加し、ビュー説明と列幅レイアウトを改善しました。",
-      "デスクトップ向けプラグインにウィンドウマテリアル API を追加し、半透明テーマ表現に対応しました。",
-      "Web およびデスクトップ版のライトモードの配色を低彩度チャコール基調に統一し、ペイン間の視認性とコントラストを改善しました。"
+      "Web アプリでテキスト添付ファイルを直接編集できるようになり、添付ファイルパネルにプレビュー・名前変更・ダウンロード操作を追加しました。@wzdnzd に感謝します（#1259、#1280）。",
+      "デスクトップ向けエディタの書式ツールバーに状態を保存できる表示/非表示トグルを追加し、閲覧保護モード中でも切り替え可能にしました。@iceyy-y に感謝します（#1281）。",
+      "デスクトップのローカルノート検索に SQLite FTS5（トライグラム/バイグラム）インデックスを導入し、ノート数が多い環境での検索速度を大幅に改善しました。",
+      "モバイルおよび狭幅画面の Web レイアウトでも、ノートやノートブックの共有アクションを一貫して利用できるようになりました。@wzdnzd に感謝します（#1256）。",
+      "公開共有ノートの Raw リンクから正規の Markdown 原文を直接返すように修正しました。@wzdnzd に感謝します（#1258）。",
+      "アカウント・セキュリティ設定のレイアウトとログイン端末管理を改善し、アバター未設定時にチャコール調のイニシャルアバターを表示するようにしました。またエディタヘッダーの冗長な GitHub ショートカットを削除しました。",
+      "モバイルおよび iOS の画像9マスギャラリー表示を改善し、画像ビューア隅の操作ボタンを整理しました。",
+      "モバイルでの保護画像読み込み失敗時の自動リトライを追加し、Android アップロード時に元の MIME タイプとファイル名を保持するよう修正しました。",
+      "WeChat チャット履歴インポートで、単独の画像プレースホルダーや先頭ドット付きメディア行の添付ファイル紐付けを修正しました。",
+      "Web Clipper のページ全体クリップで、オープンな Shadow DOM 内の可視コードブロックが保持されるよう修正しました。@sivdead に感謝します（#1276）。",
+      "ノートブック絞り込み表示中にノートの移動先を変更した際、移動先ノートブックへ追従してエディタが空白になったり別のノートへ飛んだりしないよう修正しました。@iceyy-y に感謝します（#1274）。",
+      "macOS アプリの編集メニューに「ペーストしてスタイルを合わせる」を登録し、⌥⇧⌘V ショートカットが正常に動作するよう修正しました。@iceyy-y に感謝します（#1268）。",
+      "Web デプロイ後に古い遅延読み込みチャンクの取得に失敗した場合、一度だけ自動リロードして復旧するよう改善しました。@wzdnzd に感謝します（#1257）。",
+      "無関係な依存関係の変更でポスターサムネイルが再生成されないようビルドハッシュの範囲を最適化しました。@wzdnzd に感謝します（#1254）。"
     ]
   },
   "appStoreChanges": {
     "en-US": [
-      "Redesign structured tables on iOS with a frozen-column horizontal grid, list, kanban, and gallery layouts, plus view switching, in-table search, and record creation/editing.",
-      "Support opt-in current date/time auto-fill for new structured table rows, refine view descriptions, and improve overall stability."
+      "Refine the image nine-grid gallery layout and remove viewer corner actions for cleaner browsing.",
+      "Automatically retry transient protected image load failures for smoother note viewing.",
+      "Fix WeChat chat archive imports so bare image placeholders and leading-dot media lines bind attachments reliably.",
+      "Improve public note raw link access and mobile sharing consistency."
     ],
     "zh-CN": [
-      "重构 iOS 端多维表格体验，支持冻结首列的横向滚动网格与列表、看板、画廊等多视图布局，并支持视图切换、表内搜索与行记录新增及编辑。",
-      "多维表格日期字段支持新建记录自动填入当前日期/时间，并优化视图说明文案与底层模块稳定性。"
+      "优化图片九宫格排版样式，并精简图片查看器角落按钮，带来更沉浸的浏览体验。",
+      "为受保护图片加载增加自动重试，提升弱网环境下的笔记浏览稳定性。",
+      "修复微信聊天记录导入时纯图片占位符及前导点媒体行无法正确绑定附件的问题。",
+      "优化公开分享笔记的纯文本直链访问与移动端分享体验。"
     ],
     "ja": [
-      "iOS の多次元テーブルを刷新し、先頭列固定の横スクロールグリッド、リスト／カンバン／ギャラリー表示、ビュー切替、テーブル内検索、レコード作成・編集に対応しました。",
-      "多次元テーブルの新規行での現在日時自動入力に対応し、ビュー説明と安定性を改善しました。"
+      "画像の9マスギャラリー表示を改善し、ビューア隅の操作ボタンを整理してより見やすくしました。",
+      "保護された画像の読み込みに失敗した際の自動リトライに対応し、閲覧時の安定性を向上しました。",
+      "WeChat チャット履歴のインポートで、画像プレースホルダーや先頭ドット付きメディア行の添付紐付けを修正しました。",
+      "公開ノートの Raw リンク直接配信およびモバイル共有体験を改善しました。"
     ]
   }
 }

@@ -1,10 +1,10 @@
 export const deSiteTagline =
-  "KI-native Notiz-App & Evernote/Obsidian-Alternative mit Sofort-Synchronisierung & nativem MCP. Kostenlos auf Cloudflare oder selbst gehostet via Docker.";
+  "KI-native Notiz-App & Notion/Obsidian/Evernote-Alternative mit Sofort-Synchronisierung & nativem MCP. Kostenlos auf Cloudflare oder selbst gehostet via Docker.";
 
 export const deSiteCopy = {
   layout: {
     defaultDescription:
-      "EdgeEver ist ein quelloffener, KI-nativer und selbst gehosteter Notiz- und Wissensarbeitsbereich. Erleben Sie den klassischen Drei-Spalten-Workflow (Notizbuchbaum · Notizliste · Editor) unter macOS, Windows, Linux, iOS, Android und Web Clipper, mit nativer lokaler ACP-Agentensynergie, Begleit-Seitenleiste und Diagramm-Notizen. Läuft im kostenlosen Cloudflare-Tarif oder in Docker.",
+      "EdgeEver ist ein quelloffener, KI-nativer und selbst gehosteter Notiz- und Wissensarbeitsbereich als Alternative zu Notion, Obsidian und Evernote. Erleben Sie den klassischen Drei-Spalten-Workflow (Notizbuchbaum · Notizliste · Editor) unter macOS, Windows, Linux, iOS, Android und Web Clipper, mit mehrdimensionalen Tabellen, nativer lokaler ACP-Agentensynergie, Begleit-Seitenleiste und Diagramm-Notizen. Läuft im kostenlosen Cloudflare-Tarif oder in Docker.",
     defaultTitle: `EdgeEver - ${deSiteTagline}`,
     imageAlt: "Screenshot der EdgeEver Notiz-App",
     ogLocale: "de_DE",
@@ -237,7 +237,7 @@ export const deSiteCopy = {
       },
       {
         title: "Plattformübergreifende Apps & Multigeräte-Synchronisierung",
-        summary: "Verfügbar für macOS, Windows, iOS, Android, Browser-Web-Clipper und Web/PWA – ganz ohne künstliche Gerätelimits.",
+        summary: "Verfügbar für macOS, Windows, iOS, Android, Browser-Web-Clipper und Web – ganz ohne künstliche Gerätelimits.",
         points: [
           "Unbegrenzte Geräte: Ihre eigene API beseitigt Einschränkungen wie die kommerzielle «Zwei-Geräte-Grenze».",
           "macOS Desktop-App: Electron + Rust Sidecar + SQLite für maximale lokale Geschwindigkeit, ACP-Synergie und Offline-Sync.",

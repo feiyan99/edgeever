@@ -14,7 +14,7 @@ import {
 
 export type WorkspaceRightView =
   | "editor"
-  | "workbench"
+  | "plugin-panel"
   | "settings"
   | "plugins"
   | "assets"
@@ -150,13 +150,6 @@ export function useWorkspaceRouteSync({
       return;
     }
 
-    if (route.isWorkbench) {
-      setRightView("workbench");
-      setMobileBottomNavActive("home");
-      setActivePane("editor");
-      return;
-    }
-
     setStartupNotebookTarget(null);
     demoNotebookAutoSelectionHandledRef.current = true;
     clearMemoSelection();
@@ -215,10 +208,10 @@ export function useWorkspaceRouteSync({
       tracker.applyingRouteUrl = null;
       return;
     }
-    if (route.mobileEditorReturnMemoId || rendererRecoveryMode) return;
+    if (route.mobileEditorReturnMemoId) return;
     if (rightView !== "editor") return;
 
-    if (startupNotebookTarget) {
+    if (rendererRecoveryMode || startupNotebookTarget) {
       if (route.isToolRoute) {
         const mode = urlNavigationModeRef.current;
         urlNavigationModeRef.current = "replace";
